@@ -7,9 +7,22 @@ import type { Board, Article } from '@/types'
 
 export const revalidate = 30
 
+const BOARD_PRIORITY = ['notice', 'qna', 'news', 'free']
+
 interface BoardWithArticles {
   board: Board
   articles: Article[]
+}
+
+function sortBoards(items: BoardWithArticles[]): BoardWithArticles[] {
+  return [...items].sort((a, b) => {
+    const ai = BOARD_PRIORITY.indexOf(a.board.bbs_id)
+    const bi = BOARD_PRIORITY.indexOf(b.board.bbs_id)
+    if (ai !== -1 && bi !== -1) return ai - bi   // 둘 다 우선순위 목록에 있으면 순서대로
+    if (ai !== -1) return -1                      // a만 있으면 a가 앞
+    if (bi !== -1) return 1                       // b만 있으면 b가 앞
+    return 0                                      // 둘 다 없으면 DB 순서 유지
+  })
 }
 
 // 게시판별 최신 10개 기사를 병렬 fetch
@@ -87,7 +100,7 @@ function BoardSection({ board, articles }: BoardWithArticles) {
 }
 
 export default async function HomePage() {
-  const [boardsWithArticles] = await Promise.all([fetchBoardsWithArticles()])
+  const boardsWithArticles = sortBoards(await fetchBoardsWithArticles())
 
   return (
     <div className="space-y-6">
