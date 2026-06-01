@@ -75,10 +75,10 @@ function BoardSection({ board, articles }: BoardWithArticles) {
         <ul className="divide-y divide-gray-50">
           {articles.map((a) => (
             <li key={a.idx} className="flex items-center gap-1.5 px-4 py-2 hover:bg-gray-50 transition-colors">
-              {a.is_notice === 1 && (
+              {Number(a.is_notice) === 1 && (
                 <span className="text-[10px] font-bold text-orange-400 shrink-0">공지</span>
               )}
-              {isToday(a.timestamp_insert) && a.is_notice !== 1 && (
+              {isToday(a.timestamp_insert) && Number(a.is_notice) !== 1 && (
                 <span className="text-[10px] font-bold text-blue-500 shrink-0">N</span>
               )}
               <Link

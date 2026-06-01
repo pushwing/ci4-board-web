@@ -22,10 +22,11 @@ export default async function BannerZone({ position, className }: Props) {
   return (
     <div className={`flex flex-col gap-2 ${className ?? ''}`}>
       {banners.map((b) => {
+        const src = b.image_path.replace(/^https?:\/\/[^/]+/, '')
         const img = (
           <div className="relative w-full" style={{ aspectRatio: '4/1' }}>
             <Image
-              src={b.image_path}
+              src={src}
               alt=""
               fill
               className="object-cover rounded"
