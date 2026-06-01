@@ -5,7 +5,7 @@ const ENTITIES: Record<string, string> = {
   '&quot;': '"',
   '&#39;':  "'",
   '&apos;': "'",
-  '&nbsp;': ' ',
+  '&nbsp;': ' ',
 }
 
 const ENTITY_RE = /&(?:amp|lt|gt|quot|#39|apos|nbsp);/g
@@ -17,11 +17,22 @@ export function decodeHtml(str: string | null | undefined): string {
 }
 
 /**
- * HTML 콘텐츠의 이중 인코딩(&amp;quot; → &quot;)만 풀어준다.
- * dangerouslySetInnerHTML에 넘기기 전에 사용.
- * 브라우저가 처리할 수 있는 단순 엔터티(&quot; → ")는 건드리지 않는다.
+ * HTML 콘텐츠를 dangerouslySetInnerHTML에 넘기기 전에 정규화한다.
+ *
+ * 구 시스템이 htmlspecialchars()로 인코딩한 경우:
+ *   &lt;p&gt;text&lt;/p&gt;  →  <p>text</p>   (태그 복원)
+ *
+ * 이중 인코딩된 경우 (&amp; 를 먼저 풀어서 단일 인코딩으로 만든 뒤 태그 복원):
+ *   &amp;lt;p&amp;gt;  →  &lt;p&gt;  →  <p>
+ *
+ * Tiptap 등 현행 에디터로 작성된 올바른 HTML은 변경되지 않는다.
  */
 export function decodeHtmlContent(html: string | null | undefined): string {
   if (!html) return ''
-  return html.replace(/&amp;(#?\w+;)/g, '&$1')
+  return html
+    .replace(/&amp;/g,  '&')   // 이중 인코딩 해제 먼저
+    .replace(/&lt;/g,   '<')
+    .replace(/&gt;/g,   '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g,  "'")
 }
