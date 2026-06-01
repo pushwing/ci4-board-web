@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import Image from 'next/image'
 import { getMenus, getSiteConfig } from '@/lib/api'
 import NavAuth from './NavAuth'
 import type { MenuItem } from '@/types'
@@ -10,7 +11,7 @@ function NavItem({ item }: { item: MenuItem }) {
         href={item.url || '#'}
         target={item.target}
         rel={item.target === '_blank' ? 'noopener noreferrer' : undefined}
-        className="px-3 py-2 text-sm font-medium text-gray-700 hover:text-blue-600 transition-colors"
+        className="px-3 py-2 text-sm font-medium text-gray-600 hover:text-orange-500 transition-colors"
       >
         {item.label}
       </Link>
@@ -23,7 +24,7 @@ function NavItem({ item }: { item: MenuItem }) {
                 href={child.url || '#'}
                 target={child.target}
                 rel={child.target === '_blank' ? 'noopener noreferrer' : undefined}
-                className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
+                className="block px-4 py-2 text-sm text-gray-700 hover:bg-orange-50 hover:text-orange-600"
               >
                 {child.label}
               </Link>
@@ -49,14 +50,25 @@ export default async function Navigation() {
   }
 
   return (
-    <nav className="bg-white border-b border-gray-200 sticky top-0 z-30">
-      <div className="max-w-5xl mx-auto px-4 flex items-center h-14 gap-4">
-        {/* 로고 — 어드민 사이트 설정의 브라우저 타이틀 접미어 사용 */}
-        <Link href="/" className="font-bold text-blue-600 shrink-0 mr-4">
-          {siteName}
+    <nav className="bg-white border-b border-gray-100 sticky top-0 z-30 shadow-sm">
+      <div className="max-w-5xl mx-auto px-4 flex items-center h-14 gap-2">
+
+        {/* 로고 */}
+        <Link href="/" className="flex items-center gap-2 shrink-0 mr-3 group">
+          <Image
+            src="/ci-logo.png"
+            alt="CI4 Board"
+            width={32}
+            height={32}
+            className="group-hover:scale-105 transition-transform"
+            priority
+          />
+          <span className="font-bold text-gray-800 group-hover:text-orange-500 transition-colors text-[15px] leading-tight">
+            {siteName}
+          </span>
         </Link>
 
-        {/* CMS 메뉴 (어드민 메뉴 관리에서 생성) */}
+        {/* CMS 메뉴 */}
         {menus.length > 0 && (
           <ul className="flex items-center gap-0.5 flex-1">
             {menus.map((item) => (
@@ -65,7 +77,7 @@ export default async function Navigation() {
           </ul>
         )}
 
-        {/* 오른쪽: 인증 영역 (Client Component) */}
+        {/* 인증 영역 */}
         <div className="ml-auto shrink-0">
           <NavAuth />
         </div>
