@@ -53,6 +53,12 @@ export const getBoards = () =>
     { revalidate: 300 }
   )
 
+export const getBoard = (bbsId: string) =>
+  apiFetch<{ success: boolean; data: { idx: number; bbs_id: string; bbs_name: string } }>(
+    `/api/v1/boards/${bbsId}`,
+    { revalidate: 300 }
+  )
+
 export const getArticles = (bbsId: string, page = 1, keyword = '', perPage = 15) =>
   apiFetch<{ success: boolean; data: import('@/types').Article[]; meta: { page: number; per_page: number; total: number; last_page: number } }>(
     `/api/v1/boards/${bbsId}/articles?page=${page}&per_page=${perPage}${keyword ? `&keyword=${encodeURIComponent(keyword)}` : ''}`,

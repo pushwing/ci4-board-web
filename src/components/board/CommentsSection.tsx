@@ -11,11 +11,12 @@ interface Props {
   bbsId: string
   articleIdx: number
   initialComments: Comment[]
+  myUserIdx?: number   // 게시글 작성자 idx (사용 안 함 — 본인 댓글 판별은 auth store로)
 }
 
 export default function CommentsSection({ bbsId, articleIdx, initialComments }: Props) {
   const router = useRouter()
-  const { token, userIdx, initialized, initFromStorage } = useAuthStore()
+  const { token, userIdx, nickname, initialized, initFromStorage } = useAuthStore()
 
   const [comments, setComments]     = useState<Comment[]>(initialComments)
   const [editingIdx, setEditingIdx] = useState<number | null>(null)
@@ -38,10 +39,21 @@ export default function CommentsSection({ bbsId, articleIdx, initialComments }: 
     setSubmitting(true)
     setError('')
     try {
-      await createComment(bbsId, articleIdx, newComment.trim())
+      const res = await createComment(bbsId, articleIdx, newComment.trim()) as any
+
+      // 서버 응답을 기다리지 않고 즉시 로컬 상태에 추가
+      const optimistic: Comment = {
+        idx:               res?.data?.idx ?? Date.now(),
+        user_idx:          userIdx!,
+        nickname:          nickname ?? '나',
+        comment:           newComment.trim(),
+        timestamp_insert:  Math.floor(Date.now() / 1000),
+      }
+      setComments((prev) => [...prev, optimistic])
       setNewComment('')
-      router.refresh()   // 서버 데이터 갱신 (댓글 수 포함)
-      // 로컬 상태는 refresh 후 서버에서 업데이트되므로 페이지가 리렌더됨
+
+      // 헤더의 댓글 수를 갱신하기 위해 서버 컴포넌트도 refresh
+      router.refresh()
     } catch (err: any) {
       setError(err?.message ?? '댓글 작성에 실패했습니다.')
     } finally {
@@ -94,29 +106,26 @@ export default function CommentsSection({ bbsId, articleIdx, initialComments }: 
 
   return (
     <section className="bg-white rounded-lg border border-gray-200">
-      {/* 헤더 */}
       <h2 className="px-4 py-3 text-sm font-semibold text-gray-700 border-b border-gray-100">
         댓글 {comments.length}
       </h2>
 
-      {/* 댓글 목록 */}
       {comments.length === 0 ? (
         <p className="px-4 py-6 text-xs text-gray-300 text-center">첫 번째 댓글을 작성해보세요.</p>
       ) : (
         <ul className="divide-y divide-gray-50">
           {comments.map((c) => {
-            const isMine = !!token && userIdx === c.user_idx
+            const isMine   = mounted && !!token && userIdx === c.user_idx
             const isEditing = editingIdx === c.idx
 
             return (
               <li key={c.idx} className="px-4 py-3">
-                {/* 메타 */}
                 <div className="flex items-center justify-between mb-1.5">
                   <div className="flex items-center gap-2 text-xs text-gray-400">
                     <span className="font-medium text-gray-700">{c.nickname}</span>
                     <span>{dayjs.unix(c.timestamp_insert).format('YYYY-MM-DD HH:mm')}</span>
                   </div>
-                  {mounted && isMine && !isEditing && (
+                  {isMine && !isEditing && (
                     <div className="flex gap-1.5">
                       <button
                         onClick={() => startEdit(c)}
@@ -135,7 +144,6 @@ export default function CommentsSection({ bbsId, articleIdx, initialComments }: 
                   )}
                 </div>
 
-                {/* 본문 / 인라인 편집 */}
                 {isEditing ? (
                   <div className="space-y-2">
                     <textarea
@@ -169,7 +177,7 @@ export default function CommentsSection({ bbsId, articleIdx, initialComments }: 
         </ul>
       )}
 
-      {/* 댓글 작성 폼 */}
+      {/* 댓글 작성 */}
       {mounted && token ? (
         <form onSubmit={handleCreate} className="border-t border-gray-100 px-4 py-3">
           <textarea
@@ -190,13 +198,13 @@ export default function CommentsSection({ bbsId, articleIdx, initialComments }: 
             </button>
           </div>
         </form>
-      ) : (
+      ) : mounted ? (
         <div className="border-t border-gray-100 px-4 py-3 text-center text-xs text-gray-400">
           댓글을 작성하려면{' '}
           <a href="/login" className="text-blue-500 hover:underline">로그인</a>
           이 필요합니다.
         </div>
-      )}
+      ) : null}
     </section>
   )
 }

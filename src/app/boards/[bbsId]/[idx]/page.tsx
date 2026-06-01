@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import dayjs from 'dayjs'
-import { getArticle } from '@/lib/api'
+import { getArticle, getBoard } from '@/lib/api'
 import { decodeHtml, decodeHtmlContent } from '@/lib/decodeHtml'
 import ArticleActions from '@/components/board/ArticleActions'
 import CommentsSection from '@/components/board/CommentsSection'
@@ -25,15 +25,34 @@ export default async function ArticlePage({ params }: Props) {
   const { bbsId, idx } = await params
 
   let article
+  let bbsName = bbsId
+
   try {
-    const res = await getArticle(bbsId, Number(idx))
-    article = res.data
+    const [articleRes, boardRes] = await Promise.allSettled([
+      getArticle(bbsId, Number(idx)),
+      getBoard(bbsId),
+    ])
+    if (articleRes.status === 'rejected') notFound()
+    article  = articleRes.value.data
+    if (boardRes.status === 'fulfilled') bbsName = boardRes.value.data?.bbs_name ?? bbsId
   } catch {
     notFound()
   }
 
   return (
     <div className="space-y-4">
+      {/* 게시판 제목 */}
+      <div className="flex items-center gap-2">
+        <Link
+          href={`/boards/${bbsId}`}
+          className="text-sm font-semibold text-gray-700 hover:text-blue-600 transition-colors"
+        >
+          {decodeHtml(bbsName)}
+        </Link>
+        <span className="text-gray-300 text-sm">›</span>
+        <span className="text-sm text-gray-400 truncate">{decodeHtml(article.title)}</span>
+      </div>
+
       {/* 글 본문 */}
       <article className="bg-white rounded-lg border border-gray-200">
         <header className="px-6 py-4 border-b border-gray-100">
@@ -83,11 +102,11 @@ export default async function ArticlePage({ params }: Props) {
         )}
       </article>
 
-      {/* 목록 / 수정·삭제 버튼 */}
+      {/* 목록 / 수정·삭제 */}
       <div className="flex justify-between items-center">
         <Link
           href={`/boards/${bbsId}`}
-          className="text-sm text-gray-600 border border-gray-300 rounded px-4 py-1.5 hover:border-blue-400"
+          className="text-sm text-gray-600 border border-gray-300 rounded px-4 py-1.5 hover:border-blue-400 transition-colors"
         >
           목록으로
         </Link>
@@ -98,11 +117,12 @@ export default async function ArticlePage({ params }: Props) {
         />
       </div>
 
-      {/* 댓글 — 본인 댓글 수정/삭제 + 댓글 작성 */}
+      {/* 댓글 */}
       <CommentsSection
         bbsId={bbsId}
         articleIdx={Number(idx)}
         initialComments={article.comments ?? []}
+        myUserIdx={article.user_idx}
       />
     </div>
   )
