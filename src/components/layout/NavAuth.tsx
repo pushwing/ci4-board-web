@@ -9,7 +9,9 @@ import { logout } from '@/lib/clientApi'
 export default function NavAuth() {
   const router = useRouter()
   const pathname = usePathname()
-  const { token, nickname, initialized, initFromStorage, clearAuth } = useAuthStore()
+  const { token, nickname, groupIdx, initialized, initFromStorage, clearAuth } = useAuthStore()
+  const isAdmin = groupIdx === 1
+  const adminUrl = process.env.NEXT_PUBLIC_ADMIN_URL ?? 'http://localhost:5173'
   const [menuOpen, setMenuOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
 
@@ -71,7 +73,7 @@ export default function NavAuth() {
       </button>
 
       {menuOpen && (
-        <div className="absolute right-0 top-full mt-1 w-40 bg-white border border-gray-200 rounded shadow-lg z-20 py-1">
+        <div className="absolute right-0 top-full mt-1 w-44 bg-white border border-gray-200 rounded shadow-lg z-20 py-1">
           <Link
             href="/messages/inbox"
             onClick={() => setMenuOpen(false)}
@@ -86,6 +88,20 @@ export default function NavAuth() {
           >
             <span>⚙</span> 정보수정
           </Link>
+          {isAdmin && (
+            <>
+              <hr className="my-1 border-gray-100" />
+              <a
+                href={adminUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setMenuOpen(false)}
+                className="flex items-center gap-2 px-4 py-2 text-sm text-blue-600 hover:bg-blue-50 font-medium"
+              >
+                <span>🛠</span> 운영자 페이지
+              </a>
+            </>
+          )}
           <hr className="my-1 border-gray-100" />
           <button
             onClick={handleLogout}

@@ -14,7 +14,7 @@ interface Me {
 
 export default function ProfilePage() {
   const router = useRouter()
-  const { token, initialized, initFromStorage, setAuth } = useAuthStore()
+  const { token, groupIdx, initialized, initFromStorage, setAuth } = useAuthStore()
 
   const [me, setMe] = useState<Me | null>(null)
   const [form, setForm] = useState({ current_password: '', nickname: '', email: '', new_password: '', new_password2: '' })
@@ -63,7 +63,7 @@ export default function ProfilePage() {
       })
       // 닉네임 변경 시 store 동기화
       if (me && form.nickname !== me.nickname) {
-        setAuth(token, me.idx, form.nickname)
+        setAuth(token, me.idx, form.nickname, groupIdx ?? 0)
       }
       setSuccess('정보가 수정되었습니다.')
       setForm((f) => ({ ...f, current_password: '', new_password: '', new_password2: '' }))

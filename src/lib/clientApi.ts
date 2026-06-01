@@ -23,7 +23,7 @@ async function req<T>(method: string, path: string, body?: unknown): Promise<T> 
 // ── 인증 ────────────────────────────────────────────────────────────────────
 
 export const login = (login_id: string, password: string) =>
-  req<{ success: boolean; data: { access_token: string; user: { idx: number; nickname: string } } }>(
+  req<{ success: boolean; data: { access_token: string; user: { idx: number; nickname: string; group_idx: number } } }>(
     'POST', '/api/v1/auth/login', { login_id, password }
   )
 

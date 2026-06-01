@@ -27,7 +27,7 @@ function LoginForm() {
     setLoading(true)
     try {
       const res = await login(loginId, password)
-      setAuth(res.data.access_token, res.data.user.idx, res.data.user.nickname)
+      setAuth(res.data.access_token, res.data.user.idx, res.data.user.nickname, res.data.user.group_idx)
       router.replace(redirect)
     } catch (err: any) {
       setError(err?.message ?? '로그인에 실패했습니다.')
