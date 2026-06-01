@@ -1,10 +1,12 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import dayjs from 'dayjs'
-import { getArticles } from '@/lib/api'
+import { getArticles, getBoard } from '@/lib/api'
 import { decodeHtml } from '@/lib/decodeHtml'
 import type { Article } from '@/types'
 import type { Metadata } from 'next'
+
+const PER_PAGE = 5
 
 interface Props {
   params: Promise<{ bbsId: string }>
@@ -13,7 +15,78 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { bbsId } = await params
-  return { title: `게시판 — ${bbsId}` }
+  try {
+    const res = await getBoard(bbsId)
+    return { title: decodeHtml(res.data?.bbs_name ?? bbsId) }
+  } catch {
+    return { title: bbsId }
+  }
+}
+
+function Pagination({
+  bbsId,
+  current,
+  last,
+  keyword,
+}: {
+  bbsId: string
+  current: number
+  last: number
+  keyword?: string
+}) {
+  if (last <= 1) return null
+
+  const kw = keyword ? `&keyword=${encodeURIComponent(keyword)}` : ''
+  const href = (p: number) => `/boards/${bbsId}?page=${p}${kw}`
+
+  // 현재 페이지 주변 ±2 + 첫/마지막 페이지
+  const pageSet = new Set<number>()
+  pageSet.add(1)
+  pageSet.add(last)
+  for (let i = Math.max(1, current - 2); i <= Math.min(last, current + 2); i++) pageSet.add(i)
+  const pages = [...pageSet].sort((a, b) => a - b)
+
+  return (
+    <div className="flex justify-center items-center gap-1 mt-2">
+      {/* 이전 */}
+      {current > 1 ? (
+        <Link href={href(current - 1)} className="px-2 py-1 text-sm text-gray-500 hover:text-blue-600">
+          ‹
+        </Link>
+      ) : (
+        <span className="px-2 py-1 text-sm text-gray-200">‹</span>
+      )}
+
+      {pages.map((p, i) => (
+        <>
+          {/* 생략 표시 */}
+          {i > 0 && pages[i] - pages[i - 1] > 1 && (
+            <span key={`dot-${p}`} className="px-1 text-sm text-gray-300">…</span>
+          )}
+          <Link
+            key={p}
+            href={href(p)}
+            className={`min-w-[32px] text-center px-2 py-1 text-sm rounded border ${
+              p === current
+                ? 'bg-blue-600 text-white border-blue-600 font-medium'
+                : 'border-gray-300 text-gray-600 hover:border-blue-400'
+            }`}
+          >
+            {p}
+          </Link>
+        </>
+      ))}
+
+      {/* 다음 */}
+      {current < last ? (
+        <Link href={href(current + 1)} className="px-2 py-1 text-sm text-gray-500 hover:text-blue-600">
+          ›
+        </Link>
+      ) : (
+        <span className="px-2 py-1 text-sm text-gray-200">›</span>
+      )}
+    </div>
+  )
 }
 
 export default async function BoardPage({ params, searchParams }: Props) {
@@ -22,8 +95,15 @@ export default async function BoardPage({ params, searchParams }: Props) {
   const page = Math.max(1, Number(pageStr ?? 1))
 
   let result
+  let bbsName = bbsId
   try {
-    result = await getArticles(bbsId, page, keyword ?? '')
+    const [articlesRes, boardRes] = await Promise.allSettled([
+      getArticles(bbsId, page, keyword ?? '', PER_PAGE),
+      getBoard(bbsId),
+    ])
+    if (articlesRes.status === 'rejected') notFound()
+    result  = articlesRes.value
+    if (boardRes.status === 'fulfilled') bbsName = boardRes.value.data?.bbs_name ?? bbsId
   } catch {
     notFound()
   }
@@ -33,6 +113,9 @@ export default async function BoardPage({ params, searchParams }: Props) {
 
   return (
     <div className="space-y-4">
+      {/* 게시판명 */}
+      <h1 className="text-base font-bold text-gray-800">{decodeHtml(bbsName)}</h1>
+
       {/* 검색 + 글쓰기 */}
       <div className="flex gap-2">
         <form className="flex flex-1 gap-2" method="get">
@@ -87,23 +170,7 @@ export default async function BoardPage({ params, searchParams }: Props) {
       </div>
 
       {/* 페이지네이션 */}
-      {meta && meta.last_page > 1 && (
-        <div className="flex justify-center gap-1">
-          {Array.from({ length: meta.last_page }, (_, i) => i + 1).map((p) => (
-            <Link
-              key={p}
-              href={`/boards/${bbsId}?page=${p}${keyword ? `&keyword=${keyword}` : ''}`}
-              className={`px-3 py-1 text-sm rounded border ${
-                p === meta.page
-                  ? 'bg-blue-600 text-white border-blue-600'
-                  : 'border-gray-300 text-gray-600 hover:border-blue-400'
-              }`}
-            >
-              {p}
-            </Link>
-          ))}
-        </div>
-      )}
+      <Pagination bbsId={bbsId} current={page} last={meta?.last_page ?? 1} keyword={keyword} />
     </div>
   )
 }
