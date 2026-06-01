@@ -114,17 +114,17 @@ export default function CommentsSection({ bbsId, articleIdx, initialComments }: 
       {comments.length === 0 ? (
         <p className="px-4 py-6 text-xs text-gray-300 text-center">첫 번째 댓글을 작성해보세요.</p>
       ) : (
-        <ul className="divide-y divide-gray-50">
+        <ul className="flex flex-col gap-2 p-3">
           {comments.map((c) => {
             const isMine   = mounted && !!token && !!userIdx && Number(userIdx) === Number(c.user_idx)
             const isEditing = editingIdx === c.idx
 
             return (
-              <li key={c.idx} className="px-4 py-3">
-                <div className="flex items-center justify-between mb-1.5">
-                  <div className="flex items-center gap-2 text-xs text-gray-400">
-                    <span className="font-medium text-gray-700">{decodeHtml(c.nickname)}</span>
-                    <span>{dayjs.unix(c.timestamp_insert).format('YYYY-MM-DD HH:mm')}</span>
+              <li key={c.idx} className="rounded-lg border border-gray-200 bg-gray-50 px-4 py-3">
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center gap-2 text-xs">
+                    <span className="font-semibold text-gray-800">{decodeHtml(c.nickname)}</span>
+                    <span className="text-gray-400">{dayjs.unix(c.timestamp_insert).format('YYYY-MM-DD HH:mm')}</span>
                   </div>
                   {isMine && !isEditing && (
                     <div className="flex gap-1.5">
