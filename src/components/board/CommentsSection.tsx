@@ -116,7 +116,7 @@ export default function CommentsSection({ bbsId, articleIdx, initialComments }: 
       ) : (
         <ul className="divide-y divide-gray-50">
           {comments.map((c) => {
-            const isMine   = mounted && !!token && userIdx === c.user_idx
+            const isMine   = mounted && !!token && !!userIdx && Number(userIdx) === Number(c.user_idx)
             const isEditing = editingIdx === c.idx
 
             return (

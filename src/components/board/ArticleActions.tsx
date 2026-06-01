@@ -26,7 +26,8 @@ export default function ArticleActions({ bbsId, idx, authorIdx }: Props) {
   if (!mounted || !initialized) return null
 
   // 비로그인이거나 본인 글이 아니면 렌더하지 않음
-  if (!token || userIdx !== authorIdx) return null
+  // Number()로 강제 변환 — CI4 MySQLi가 정수를 문자열로 반환하는 경우 대비
+  if (!token || Number(userIdx) !== Number(authorIdx)) return null
 
   const handleDelete = async () => {
     if (!confirm('정말 삭제하시겠습니까?')) return
