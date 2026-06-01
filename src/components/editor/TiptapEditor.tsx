@@ -139,7 +139,7 @@ export default function TiptapEditor({ value, onChange, placeholder = '내용을
     onUpdate: ({ editor }) => onChange(editor.getHTML()),
     editorProps: {
       attributes: {
-        class: 'outline-none prose max-w-none text-sm text-gray-800 px-4 py-3',
+        class: 'outline-none prose max-w-none text-sm text-gray-800 bg-white px-4 py-3',
         style: `min-height: ${minHeight}px`,
       },
     },
@@ -154,7 +154,7 @@ export default function TiptapEditor({ value, onChange, placeholder = '내용을
   }, [value, editor])
 
   return (
-    <div className="border border-gray-300 rounded-lg overflow-hidden focus-within:border-blue-400 transition-colors">
+    <div className="border border-gray-300 rounded-lg overflow-hidden focus-within:border-blue-400 transition-colors bg-white">
       <Toolbar editor={editor} />
       <EditorContent editor={editor} />
     </div>

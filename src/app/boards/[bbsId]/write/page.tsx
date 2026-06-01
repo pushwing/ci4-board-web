@@ -67,7 +67,7 @@ export default function WritePage({ params }: Props) {
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="제목"
-          className="w-full border border-gray-300 rounded px-4 py-2.5 text-sm font-medium focus:outline-none focus:border-blue-400"
+          className="w-full bg-white text-gray-900 border border-gray-300 rounded px-4 py-2.5 text-sm font-medium focus:outline-none focus:border-blue-400"
         />
 
         <TiptapEditor value={contents} onChange={setContents} minHeight={400} />
@@ -77,7 +77,7 @@ export default function WritePage({ params }: Props) {
           value={tags}
           onChange={(e) => setTags(e.target.value)}
           placeholder="태그 (쉼표로 구분: 태그1, 태그2)"
-          className="w-full border border-gray-300 rounded px-4 py-2 text-sm text-gray-600 focus:outline-none focus:border-blue-400"
+          className="w-full bg-white text-gray-700 border border-gray-300 rounded px-4 py-2 text-sm focus:outline-none focus:border-blue-400"
         />
 
         {error && <p className="text-xs text-red-500">{error}</p>}
