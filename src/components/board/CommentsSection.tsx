@@ -23,8 +23,12 @@ export default function CommentsSection({ bbsId, articleIdx, initialComments }: 
   const [newComment, setNewComment] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [error, setError]           = useState('')
+  const [mounted, setMounted]       = useState(false)
 
-  useEffect(() => { if (!initialized) initFromStorage() }, [initialized, initFromStorage])
+  useEffect(() => {
+    if (!initialized) initFromStorage()
+    setMounted(true)
+  }, [initialized, initFromStorage])
 
   // ── 댓글 작성 ───────────────────────────────────────────────────────────
 
@@ -112,7 +116,7 @@ export default function CommentsSection({ bbsId, articleIdx, initialComments }: 
                     <span className="font-medium text-gray-700">{c.nickname}</span>
                     <span>{dayjs.unix(c.timestamp_insert).format('YYYY-MM-DD HH:mm')}</span>
                   </div>
-                  {isMine && !isEditing && (
+                  {mounted && isMine && !isEditing && (
                     <div className="flex gap-1.5">
                       <button
                         onClick={() => startEdit(c)}
@@ -166,7 +170,7 @@ export default function CommentsSection({ bbsId, articleIdx, initialComments }: 
       )}
 
       {/* 댓글 작성 폼 */}
-      {token ? (
+      {mounted && token ? (
         <form onSubmit={handleCreate} className="border-t border-gray-100 px-4 py-3">
           <textarea
             value={newComment}
