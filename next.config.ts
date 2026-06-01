@@ -19,6 +19,11 @@ const nextConfig: NextConfig = {
         source: '/api/:path*',
         destination: `${API_URL}/api/:path*`,
       },
+      {
+        // CI4 public 폴더의 업로드 이미지를 Next.js에서 직접 서빙
+        source: '/uploads/:path*',
+        destination: `${API_URL}/uploads/:path*`,
+      },
     ]
   },
 }

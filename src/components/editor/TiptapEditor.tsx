@@ -9,7 +9,7 @@ import TextAlign from '@tiptap/extension-text-align'
 import Placeholder from '@tiptap/extension-placeholder'
 import CodeBlockLowlight from '@tiptap/extension-code-block-lowlight'
 import { common, createLowlight } from 'lowlight'
-import { useEffect, useCallback } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 const lowlight = createLowlight(common)
 
@@ -52,6 +52,9 @@ function Divider() {
 // ── 에디터 툴바 ─────────────────────────────────────────────────────────────
 
 function Toolbar({ editor }: { editor: ReturnType<typeof useEditor> }) {
+  const fileInputRef = useRef<HTMLInputElement>(null)
+  const [uploading, setUploading] = useState(false)
+
   if (!editor) return null
 
   const setLink = () => {
@@ -65,9 +68,40 @@ function Toolbar({ editor }: { editor: ReturnType<typeof useEditor> }) {
     editor.chain().focus().extendMarkRange('link').setLink({ href: url, target: '_blank' }).run()
   }
 
-  const addImage = () => {
+  const addImageByUrl = () => {
     const url = window.prompt('이미지 URL')
     if (url) editor.chain().focus().setImage({ src: url }).run()
+  }
+
+  const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file || !editor) return
+
+    setUploading(true)
+    try {
+      const token = typeof window !== 'undefined' ? localStorage.getItem('user_token') : null
+      const formData = new FormData()
+      formData.append('image', file)
+
+      const res = await fetch('/api/v1/files/wysiwyg', {
+        method: 'POST',
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        body: formData,
+      })
+      const json = await res.json()
+
+      if (!res.ok || !json.success) {
+        alert(json.message ?? '이미지 업로드에 실패했습니다.')
+        return
+      }
+
+      editor.chain().focus().setImage({ src: json.data.url }).run()
+    } catch {
+      alert('이미지 업로드에 실패했습니다.')
+    } finally {
+      setUploading(false)
+      if (fileInputRef.current) fileInputRef.current.value = ''
+    }
   }
 
   return (
@@ -108,9 +142,29 @@ function Toolbar({ editor }: { editor: ReturnType<typeof useEditor> }) {
       <ToolBtn title="구분선" onClick={() => editor.chain().focus().setHorizontalRule().run()}>—</ToolBtn>
       <Divider />
 
-      {/* 링크 · 이미지 */}
+      {/* 링크 */}
       <ToolBtn title="링크" active={editor.isActive('link')} onClick={setLink}>🔗</ToolBtn>
-      <ToolBtn title="이미지" onClick={addImage}>🖼</ToolBtn>
+
+      {/* 이미지 — URL 입력 */}
+      <ToolBtn title="이미지 URL" onClick={addImageByUrl}>🖼</ToolBtn>
+
+      {/* 이미지 — 파일 업로드 */}
+      <button
+        type="button"
+        title={uploading ? '업로드 중...' : '이미지 파일 업로드'}
+        disabled={uploading}
+        onClick={() => fileInputRef.current?.click()}
+        className="px-2 py-1 rounded text-sm text-gray-600 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+      >
+        {uploading ? '⏳' : '📁'}
+      </button>
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/jpeg,image/png,image/gif,image/webp"
+        className="hidden"
+        onChange={handleFileSelect}
+      />
     </div>
   )
 }
@@ -145,7 +199,6 @@ export default function TiptapEditor({ value, onChange, placeholder = '내용을
     },
   })
 
-  // 외부에서 value가 바뀔 때 에디터 내용 동기화 (수정 페이지 초기값 로딩)
   useEffect(() => {
     if (!editor || editor.isDestroyed) return
     if (value && editor.getHTML() !== value) {
