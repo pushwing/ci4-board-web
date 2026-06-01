@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { useAuthStore } from '@/store/auth'
 import { updateArticle } from '@/lib/clientApi'
+import { decodeHtml, decodeHtmlContent } from '@/lib/decodeHtml'
 import TiptapEditor from '@/components/editor/TiptapEditor'
 
 interface Props {
@@ -36,9 +37,9 @@ export default function EditPage({ params }: Props) {
       .then((json) => {
         if (!json.success) throw new Error()
         const d = json.data
-        setTitle(d.title ?? '')
-        setContents(d.contents ?? '')
-        setTags((d.tags ?? []).map((t: { tag: string }) => t.tag).join(', '))
+        setTitle(decodeHtml(d.title ?? ''))
+        setContents(decodeHtmlContent(d.contents ?? ''))
+        setTags((d.tags ?? []).map((t: { tag: string }) => decodeHtml(t.tag)).join(', '))
       })
       .catch(() => setError('게시글을 불러오지 못했습니다.'))
       .finally(() => setLoading(false))
