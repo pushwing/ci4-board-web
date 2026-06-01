@@ -4,26 +4,70 @@ const BASE = process.env.NEXT_PUBLIC_API_URL ?? ''
 function getToken() {
   return typeof window !== 'undefined' ? localStorage.getItem('user_token') : null
 }
+function getRefreshToken() {
+  return typeof window !== 'undefined' ? localStorage.getItem('user_refresh_token') : null
+}
+
+// 토큰 갱신 (동시 요청 중복 방지)
+let refreshingPromise: Promise<string | null> | null = null
+async function tryRefresh(): Promise<string | null> {
+  if (refreshingPromise) return refreshingPromise
+  refreshingPromise = (async () => {
+    const rt = getRefreshToken()
+    if (!rt) return null
+    try {
+      const res = await fetch(`${BASE}/api/v1/auth/refresh`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refresh_token: rt }),
+      })
+      if (!res.ok) return null
+      const json = await res.json()
+      const newToken: string = json.data?.access_token
+      if (newToken) {
+        localStorage.setItem('user_token', newToken)
+        return newToken
+      }
+      return null
+    } catch {
+      return null
+    } finally {
+      refreshingPromise = null
+    }
+  })()
+  return refreshingPromise
+}
 
 async function req<T>(method: string, path: string, body?: unknown): Promise<T> {
-  const token = getToken()
-  const res = await fetch(`${BASE}${path}`, {
-    method,
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-  })
+  const doFetch = (token: string | null) =>
+    fetch(`${BASE}${path}`, {
+      method,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    })
+
+  let res = await doFetch(getToken())
+
+  // 401이면 토큰 갱신 후 1회 재시도
+  if (res.status === 401) {
+    const newToken = await tryRefresh()
+    if (newToken) {
+      res = await doFetch(newToken)
+    }
+  }
+
   const json = await res.json()
-  if (!res.ok) throw json
+  if (!res.ok) throw { ...json, status: res.status }
   return json
 }
 
 // ── 인증 ────────────────────────────────────────────────────────────────────
 
 export const login = (login_id: string, password: string) =>
-  req<{ success: boolean; data: { access_token: string; user: { idx: number; nickname: string; group_idx: number } } }>(
+  req<{ success: boolean; data: { access_token: string; refresh_token: string; user: { idx: number; nickname: string; group_idx: number } } }>(
     'POST', '/api/v1/auth/login', { login_id, password }
   )
 
@@ -74,6 +118,37 @@ export const updateProfile = (data: {
   new_password?: string
   new_password2?: string
 }) => req('PUT', '/api/v1/auth/profile', data)
+
+// ── 파일 첨부 ────────────────────────────────────────────────────────────────
+
+export const uploadFiles = async (bbsIdx: number, articleIdx: number, files: File[]) => {
+  const makeFormData = () => {
+    const fd = new FormData()
+    fd.append('bbs_idx', String(bbsIdx))
+    fd.append('article_idx', String(articleIdx))
+    files.forEach((f) => fd.append('attachments[]', f))
+    return fd
+  }
+  const doUpload = (token: string | null) =>
+    fetch('/api/v1/files', {
+      method: 'POST',
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      body: makeFormData(),
+    })
+
+  let res = await doUpload(getToken())
+  if (res.status === 401) {
+    const newToken = await tryRefresh()
+    if (newToken) res = await doUpload(newToken)
+  }
+
+  const json = await res.json()
+  if (!res.ok) throw { ...json, status: res.status }
+  return json
+}
+
+export const deleteFile = (fileIdx: number) =>
+  req('DELETE', `/api/v1/files/${fileIdx}`)
 
 // ── 댓글 ────────────────────────────────────────────────────────────────────
 

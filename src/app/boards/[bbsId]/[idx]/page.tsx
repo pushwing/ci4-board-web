@@ -57,7 +57,7 @@ export default async function ArticlePage({ params }: Props) {
       <article className="bg-white rounded-lg border border-gray-200">
         <header className="px-6 py-4 border-b border-gray-100">
           <div className="flex items-start gap-2">
-            {article.is_notice === 1 && (
+            {Number(article.is_notice) === 1 && (
               <span className="text-xs font-semibold text-orange-500 mt-0.5 shrink-0">[공지]</span>
             )}
             <h1 className="text-xl font-bold text-gray-900 leading-snug">{decodeHtml(article.title)}</h1>
@@ -71,7 +71,7 @@ export default async function ArticlePage({ params }: Props) {
         </header>
 
         <div
-          className="px-6 py-6 prose max-w-none text-gray-800 text-sm"
+          className="px-6 py-6 article-content max-w-none text-gray-800 text-sm"
           dangerouslySetInnerHTML={{ __html: decodeHtmlContent(article.contents) }}
         />
 

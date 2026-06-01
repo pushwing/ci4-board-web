@@ -45,7 +45,7 @@ export interface Article {
   nickname: string
   comment_count: number
   hit_count: number
-  is_notice: number
+  is_notice: number | string
   timestamp_insert: number
 }
 

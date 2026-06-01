@@ -181,7 +181,7 @@ interface Props {
 export default function TiptapEditor({ value, onChange, placeholder = '내용을 입력하세요.', minHeight = 320 }: Props) {
   const editor = useEditor({
     extensions: [
-      StarterKit.configure({ codeBlock: false }),
+      StarterKit.configure({ codeBlock: false, link: false, underline: false }),
       Underline,
       TextAlign.configure({ types: ['heading', 'paragraph'] }),
       Link.configure({ openOnClick: false }),

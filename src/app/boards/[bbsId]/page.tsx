@@ -147,7 +147,7 @@ export default async function BoardPage({ params, searchParams }: Props) {
         ) : (
           articles.map((a) => (
             <div key={a.idx} className="flex items-center gap-3 px-4 py-3">
-              {a.is_notice === 1 && (
+              {Number(a.is_notice) === 1 && (
                 <span className="text-xs font-semibold text-orange-500 shrink-0">공지</span>
               )}
               <Link

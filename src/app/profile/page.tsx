@@ -63,7 +63,7 @@ export default function ProfilePage() {
       })
       // 닉네임 변경 시 store 동기화
       if (me && form.nickname !== me.nickname) {
-        setAuth(token, me.idx, form.nickname, groupIdx ?? 0)
+        setAuth(token, localStorage.getItem('user_refresh_token') ?? '', me.idx, form.nickname, groupIdx ?? 0)
       }
       setSuccess('정보가 수정되었습니다.')
       setForm((f) => ({ ...f, current_password: '', new_password: '', new_password2: '' }))
