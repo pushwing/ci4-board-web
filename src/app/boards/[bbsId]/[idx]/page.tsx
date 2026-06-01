@@ -63,7 +63,7 @@ export default async function ArticlePage({ params }: Props) {
             <h1 className="text-xl font-bold text-gray-900 leading-snug">{decodeHtml(article.title)}</h1>
           </div>
           <div className="flex gap-4 mt-2 text-xs text-gray-400">
-            <span>{article.nickname}</span>
+            <span>{decodeHtml(article.nickname)}</span>
             <span>{dayjs.unix(article.timestamp_insert).format('YYYY-MM-DD HH:mm')}</span>
             <span>조회 {article.hit_count}</span>
             <span>댓글 {article.comment_count}</span>

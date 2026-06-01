@@ -76,7 +76,7 @@ export default async function BoardPage({ params, searchParams }: Props) {
                   <span className="ml-1.5 text-xs text-blue-400">[{a.comment_count}]</span>
                 )}
               </Link>
-              <span className="text-xs text-gray-400 shrink-0">{a.nickname}</span>
+              <span className="text-xs text-gray-400 shrink-0">{decodeHtml(a.nickname)}</span>
               <span className="text-xs text-gray-300 shrink-0">
                 {dayjs.unix(a.timestamp_insert).format('MM-DD')}
               </span>

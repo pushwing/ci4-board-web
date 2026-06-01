@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { getMenus, getSiteConfig } from '@/lib/api'
+import { decodeHtml } from '@/lib/decodeHtml'
 import NavAuth from './NavAuth'
 import type { MenuItem } from '@/types'
 
@@ -13,7 +14,7 @@ function NavItem({ item }: { item: MenuItem }) {
         rel={item.target === '_blank' ? 'noopener noreferrer' : undefined}
         className="px-3 py-2 text-sm font-medium text-orange-100/80 hover:text-yellow-300 transition-colors"
       >
-        {item.label}
+        {decodeHtml(item.label)}
       </Link>
 
       {item.children && item.children.length > 0 && (
@@ -26,7 +27,7 @@ function NavItem({ item }: { item: MenuItem }) {
                 rel={child.target === '_blank' ? 'noopener noreferrer' : undefined}
                 className="block px-4 py-2 text-sm text-orange-100/80 hover:text-yellow-300 hover:bg-orange-950/60 transition-colors"
               >
-                {child.label}
+                {decodeHtml(child.label)}
               </Link>
             </li>
           ))}

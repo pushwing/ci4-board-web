@@ -91,7 +91,7 @@ function BoardSection({ board, articles }: BoardWithArticles) {
                 )}
               </Link>
               <span className="text-[11px] text-gray-400 shrink-0 w-14 text-right truncate">
-                {a.nickname}
+                {decodeHtml(a.nickname)}
               </span>
             </li>
           ))}

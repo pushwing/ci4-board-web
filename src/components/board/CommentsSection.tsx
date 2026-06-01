@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import dayjs from 'dayjs'
 import { useAuthStore } from '@/store/auth'
 import { createComment, updateComment, deleteComment } from '@/lib/clientApi'
-import { decodeHtmlContent } from '@/lib/decodeHtml'
+import { decodeHtml, decodeHtmlContent } from '@/lib/decodeHtml'
 import type { Comment } from '@/types'
 
 interface Props {
@@ -123,7 +123,7 @@ export default function CommentsSection({ bbsId, articleIdx, initialComments }: 
               <li key={c.idx} className="px-4 py-3">
                 <div className="flex items-center justify-between mb-1.5">
                   <div className="flex items-center gap-2 text-xs text-gray-400">
-                    <span className="font-medium text-gray-700">{c.nickname}</span>
+                    <span className="font-medium text-gray-700">{decodeHtml(c.nickname)}</span>
                     <span>{dayjs.unix(c.timestamp_insert).format('YYYY-MM-DD HH:mm')}</span>
                   </div>
                   {isMine && !isEditing && (
