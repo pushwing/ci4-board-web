@@ -10,11 +10,15 @@ import { getSent, deleteMessage } from '@/lib/clientApi'
 interface Message {
   idx: number
   title: string | null
+  contents: string
   receiver_user_id: string
   receiver_nickname: string
   is_read: number
   timestamp_send: number
 }
+
+const displayTitle = (m: Message) =>
+  m.title?.trim() || m.contents?.replace(/<[^>]*>/g, '').trim().slice(0, 15) || '(내용 없음)'
 
 export default function SentPage() {
   const router = useRouter()
@@ -66,7 +70,7 @@ export default function SentPage() {
                 href={`/messages/${m.idx}`}
                 className="flex-1 text-sm text-gray-700 truncate hover:text-blue-600"
               >
-                {m.title || '(제목 없음)'}
+                {displayTitle(m)}
               </Link>
               <span className="text-xs text-gray-400 shrink-0">→ {m.receiver_nickname}</span>
               <span className={`text-xs shrink-0 ${m.is_read ? 'text-blue-400' : 'text-gray-300'}`}>

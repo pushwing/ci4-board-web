@@ -10,11 +10,15 @@ import { getInbox, deleteMessage } from '@/lib/clientApi'
 interface Message {
   idx: number
   title: string | null
+  contents: string
   sender_user_id: string
   sender_nickname: string
   is_read: number
   timestamp_send: number
 }
+
+const displayTitle = (m: Message) =>
+  m.title?.trim() || m.contents?.replace(/<[^>]*>/g, '').trim().slice(0, 15) || '(내용 없음)'
 
 export default function InboxPage() {
   const router = useRouter()
@@ -70,7 +74,7 @@ export default function InboxPage() {
                 href={`/messages/${m.idx}`}
                 className={`flex-1 text-sm truncate hover:text-blue-600 ${m.is_read === 0 ? 'font-semibold text-gray-900' : 'text-gray-700'}`}
               >
-                {m.title || '(제목 없음)'}
+                {displayTitle(m)}
               </Link>
               <span className="text-xs text-gray-400 shrink-0">{m.sender_nickname}</span>
               <span className="text-xs text-gray-300 shrink-0">{dayjs.unix(m.timestamp_send).format('MM-DD HH:mm')}</span>
