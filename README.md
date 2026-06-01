@@ -75,26 +75,24 @@ npm run build && npm start
 ```tsx
 import BannerZone from '@/components/cms/BannerZone'
 
-// position 코드는 어드민(ci4-board-admin)에서 배너 등록 시 입력한 값과 일치해야 합니다.
+// position 코드는 어드민(ci4-board-admin)에서 배너 등록 시 선택한 값과 일치해야 합니다.
 <BannerZone position="main_top" />
 <BannerZone position="main_bottom" />
-<BannerZone position="board_top" />
 ```
 
 - 어드민에서 등록한 배너 중 `is_used=1`이고 현재 시각이 `start_at`~`end_at` 범위 내인 배너만 표시됩니다.
 - 기간 미설정(`null`) 배너는 항상 노출됩니다.
 - 배너를 클릭하면 `link_url`로 이동 (없으면 클릭 없음).
+- 이미지 URL은 origin을 제거한 상대 경로(`/uploads/...`)로 저장되며, `next.config.ts`의 rewrite 규칙으로 CI4 서버에서 서빙됩니다.
 
-#### 배너 위치 코드 규칙
+#### 현재 사용 중인 위치 코드
 
-| position | 노출 위치 |
-|----------|-----------|
-| `main_top` | 메인 페이지 상단 |
-| `main_bottom` | 메인 페이지 하단 |
-| `board_top` | 게시판 목록 상단 |
-| `sidebar` | 사이드바 |
+| position | 노출 위치 | 권장 사이즈 |
+|----------|-----------|-----------|
+| `main_top` | 메인 페이지 상단 | 1200 × 300px |
+| `main_bottom` | 메인 페이지 하단 | 1200 × 300px |
 
-새 위치가 필요하면 어드민에서 원하는 코드로 배너를 등록하고, 원하는 페이지에 `<BannerZone position="새코드" />`를 추가합니다.
+새 위치가 필요하면 어드민 `BannersPage.tsx`의 `POSITION_SIZES`에 항목을 추가하고, 원하는 페이지에 `<BannerZone position="새코드" />`를 추가합니다.
 
 ---
 
@@ -108,9 +106,15 @@ layout.tsx
        └── <PopupZone popups={popups} />  ← 클라이언트에서 렌더링
 ```
 
-- 모든 페이지 진입 시 활성 팝업을 표시합니다.
-- 팝업 닫기 버튼 클릭 시 `sessionStorage`에 기록하여 세션 동안 재표시하지 않습니다.
+- 모든 페이지 진입 시 활성 팝업을 화면 중앙 오버레이로 표시합니다.
 - 복수의 팝업이 있으면 세로로 쌓아 표시합니다.
+
+#### 닫기 동작
+
+| 버튼 | 동작 | 저장소 |
+|------|------|--------|
+| ✕ (닫기) | 현재 세션 내에서만 숨김. **새로고침하면 다시 표시됨** | 메모리(state)만 |
+| 오늘 닫기 | 오늘 자정까지 표시하지 않음 | `localStorage` (날짜 기반 만료) |
 
 ---
 
@@ -129,12 +133,26 @@ layout.tsx
 이용약관, 개인정보처리방침, 소개 등 정적 콘텐츠 페이지입니다.
 
 ```
-어드민에서 slug = "terms" 로 페이지 생성
+어드민에서 slug = "terms", 상태 = "발행" 으로 페이지 생성
   → 프론트에서 /pages/terms 접속 시 해당 내용 표시
 ```
 
-- 어드민에서 **상태: 발행**으로 설정된 페이지만 조회됩니다.
+- 어드민에서 **상태: 발행(1)**으로 설정된 페이지만 조회됩니다. 임시저장 상태는 404.
 - 페이지를 찾을 수 없으면 Next.js `notFound()`를 호출합니다.
+- 메뉴관리에서 URL을 `/pages/slug명`으로 등록하면 네비게이션에 자동 연결됩니다.
+
+### 사이트 차단
+
+어드민 **사이트 설정**에서 "사이트 차단 활성화"를 켜면 모든 페이지 대신 점검 안내 화면을 표시합니다.
+
+```
+layout.tsx → getSiteConfig() → site_block_used === '1'
+  → 네비게이션/콘텐츠 대신 점검 화면 렌더링
+  → site_block_contents 메시지 표시 (미입력 시 기본 문구)
+```
+
+- 차단 중에는 모든 URL에서 동일한 점검 화면이 표시됩니다.
+- 설정 캐시(revalidate 60초) 반영까지 최대 1분 지연될 수 있습니다.
 
 ---
 
