@@ -6,7 +6,7 @@ import { decodeHtml } from '@/lib/decodeHtml'
 import type { Article } from '@/types'
 import type { Metadata } from 'next'
 
-const PER_PAGE = 5
+const PER_PAGE = 15
 
 interface Props {
   params: Promise<{ bbsId: string }>
