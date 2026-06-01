@@ -51,6 +51,7 @@ export interface Article {
 
 export interface ArticleDetail extends Article {
   contents: string
+  user_idx: number
   is_secret: number
   tags: { tag: string; sequence: number }[]
   urls: { url: string }[]

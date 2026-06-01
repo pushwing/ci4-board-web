@@ -32,21 +32,29 @@ export default async function BoardPage({ params, searchParams }: Props) {
 
   return (
     <div className="space-y-4">
-      {/* 검색 */}
-      <form className="flex gap-2" method="get">
-        <input
-          name="keyword"
-          defaultValue={keyword}
-          placeholder="제목 검색"
-          className="flex-1 border border-gray-300 rounded px-3 py-1.5 text-sm focus:outline-none focus:border-blue-400"
-        />
-        <button
-          type="submit"
-          className="px-4 py-1.5 bg-blue-600 text-white text-sm rounded hover:bg-blue-700"
+      {/* 검색 + 글쓰기 */}
+      <div className="flex gap-2">
+        <form className="flex flex-1 gap-2" method="get">
+          <input
+            name="keyword"
+            defaultValue={keyword}
+            placeholder="제목 검색"
+            className="flex-1 border border-gray-300 rounded px-3 py-1.5 text-sm focus:outline-none focus:border-blue-400"
+          />
+          <button
+            type="submit"
+            className="px-4 py-1.5 bg-gray-100 text-gray-700 text-sm rounded hover:bg-gray-200"
+          >
+            검색
+          </button>
+        </form>
+        <Link
+          href={`/boards/${bbsId}/write`}
+          className="px-4 py-1.5 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 shrink-0"
         >
-          검색
-        </button>
-      </form>
+          글쓰기
+        </Link>
+      </div>
 
       {/* 글 목록 */}
       <div className="bg-white rounded-lg border border-gray-200 divide-y divide-gray-100">

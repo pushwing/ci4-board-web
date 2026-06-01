@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import dayjs from 'dayjs'
 import { getArticle } from '@/lib/api'
+import ArticleActions from '@/components/board/ArticleActions'
 import type { Metadata } from 'next'
 
 interface Props {
@@ -98,14 +99,20 @@ export default async function ArticlePage({ params }: Props) {
         </section>
       )}
 
-      {/* 목록 버튼 */}
-      <div className="flex justify-center">
+      {/* 버튼 영역 */}
+      <div className="flex justify-between items-center">
         <Link
           href={`/boards/${bbsId}`}
           className="text-sm text-gray-600 border border-gray-300 rounded px-4 py-1.5 hover:border-blue-400"
         >
           목록으로
         </Link>
+        {/* 본인 글일 때만 수정/삭제 표시 (클라이언트 컴포넌트) */}
+        <ArticleActions
+          bbsId={bbsId}
+          idx={Number(idx)}
+          authorIdx={article.user_idx ?? 0}
+        />
       </div>
     </div>
   )
