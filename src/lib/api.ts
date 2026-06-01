@@ -10,6 +10,14 @@ async function apiFetch<T>(path: string, options?: RequestInit & { revalidate?: 
   return res.json()
 }
 
+// ── 사이트 설정 ──────────────────────────────────────────────────────────────
+
+export const getSiteConfig = () =>
+  apiFetch<{ success: boolean; data: { browser_title_fix_value?: string; join_used?: string; site_block_used?: string; site_block_contents?: string } }>(
+    '/api/v1/config',
+    { revalidate: 60 }
+  )
+
 // ── CMS ─────────────────────────────────────────────────────────────────────
 
 export const getBanners = (position?: string) =>
