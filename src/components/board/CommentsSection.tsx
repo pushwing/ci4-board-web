@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import dayjs from 'dayjs'
 import { useAuthStore } from '@/store/auth'
 import { createComment, updateComment, deleteComment } from '@/lib/clientApi'
+import { decodeHtmlContent } from '@/lib/decodeHtml'
 import type { Comment } from '@/types'
 
 interface Props {
@@ -169,7 +170,10 @@ export default function CommentsSection({ bbsId, articleIdx, initialComments }: 
                     </div>
                   </div>
                 ) : (
-                  <p className="text-sm text-gray-800 whitespace-pre-wrap">{c.comment}</p>
+                  <div
+                    className="text-sm text-gray-800 whitespace-pre-wrap"
+                    dangerouslySetInnerHTML={{ __html: decodeHtmlContent(c.comment) }}
+                  />
                 )}
               </li>
             )
