@@ -15,12 +15,10 @@ export default function NavAuth() {
   const [menuOpen, setMenuOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
 
-  // 마운트 시 localStorage에서 auth 복원 (SSR→CSR 전환 후 1회만)
   useEffect(() => {
     if (!initialized) initFromStorage()
   }, [initialized, initFromStorage])
 
-  // 외부 클릭 시 드롭다운 닫기
   useEffect(() => {
     const handler = (e: MouseEvent) => {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
@@ -32,24 +30,21 @@ export default function NavAuth() {
   }, [])
 
   const handleLogout = async () => {
-    try { await logout() } catch { /* 토큰 만료 등 무시 */ }
+    try { await logout() } catch { /* ignore */ }
     clearAuth()
     setMenuOpen(false)
     router.push('/')
     router.refresh()
   }
 
-  // 초기화 전 — 레이아웃 시프트 방지를 위해 자리만 유지
-  if (!initialized) {
-    return <div className="w-20 h-7" />
-  }
+  if (!initialized) return <div className="w-20 h-7" />
 
   // 비로그인
   if (!token) {
     return (
       <Link
         href={`/login?redirect=${encodeURIComponent(pathname)}`}
-        className="text-sm text-gray-600 hover:text-blue-600 transition-colors"
+        className="text-sm font-medium text-orange-200/80 hover:text-yellow-300 transition-colors"
       >
         로그인
       </Link>
@@ -61,51 +56,58 @@ export default function NavAuth() {
     <div className="relative" ref={menuRef}>
       <button
         onClick={() => setMenuOpen((o) => !o)}
-        className="flex items-center gap-1.5 text-sm text-gray-700 hover:text-blue-600 transition-colors"
+        className="flex items-center gap-1.5 text-sm text-orange-100/80 hover:text-yellow-300 transition-colors"
       >
-        <span className="w-6 h-6 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-xs font-bold">
+        <span className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold"
+          style={{ background: 'linear-gradient(135deg, #f97316, #dc2626)', color: '#fff' }}>
           {nickname?.[0] ?? '?'}
         </span>
         <span>{nickname}</span>
-        <svg className={`w-3 h-3 text-gray-400 transition-transform ${menuOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg
+          className={`w-3 h-3 text-orange-400/60 transition-transform ${menuOpen ? 'rotate-180' : ''}`}
+          fill="none" stroke="currentColor" viewBox="0 0 24 24"
+        >
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
         </svg>
       </button>
 
       {menuOpen && (
-        <div className="absolute right-0 top-full mt-1 w-44 bg-white border border-gray-200 rounded shadow-lg z-20 py-1">
+        <div
+          className="absolute right-0 top-full mt-2 w-44 rounded shadow-xl z-20 py-1 border border-orange-900/40"
+          style={{ background: '#1c0800' }}
+        >
           <Link
             href="/messages/inbox"
             onClick={() => setMenuOpen(false)}
-            className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
+            className="flex items-center gap-2 px-4 py-2 text-sm text-orange-100/80 hover:text-yellow-300 hover:bg-orange-950/60 transition-colors"
           >
             <span>✉</span> 쪽지함
           </Link>
           <Link
             href="/profile"
             onClick={() => setMenuOpen(false)}
-            className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
+            className="flex items-center gap-2 px-4 py-2 text-sm text-orange-100/80 hover:text-yellow-300 hover:bg-orange-950/60 transition-colors"
           >
             <span>⚙</span> 정보수정
           </Link>
           {isAdmin && (
             <>
-              <hr className="my-1 border-gray-100" />
+              <hr className="my-1 border-orange-900/30" />
               <a
                 href={adminUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => setMenuOpen(false)}
-                className="flex items-center gap-2 px-4 py-2 text-sm text-blue-600 hover:bg-blue-50 font-medium"
+                className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-orange-300 hover:text-yellow-300 hover:bg-orange-950/60 transition-colors"
               >
                 <span>🛠</span> 운영자 페이지
               </a>
             </>
           )}
-          <hr className="my-1 border-gray-100" />
+          <hr className="my-1 border-orange-900/30" />
           <button
             onClick={handleLogout}
-            className="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-500 hover:bg-gray-50"
+            className="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-400 hover:text-red-300 hover:bg-orange-950/60 transition-colors"
           >
             <span>→</span> 로그아웃
           </button>
