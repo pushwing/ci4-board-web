@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import dayjs from 'dayjs'
 import { getArticle } from '@/lib/api'
+import { decodeHtml, decodeHtmlContent } from '@/lib/decodeHtml'
 import ArticleActions from '@/components/board/ArticleActions'
 import type { Metadata } from 'next'
 
@@ -39,7 +40,7 @@ export default async function ArticlePage({ params }: Props) {
             {article.is_notice === 1 && (
               <span className="text-xs font-semibold text-orange-500 mt-0.5 shrink-0">[공지]</span>
             )}
-            <h1 className="text-xl font-bold text-gray-900 leading-snug">{article.title}</h1>
+            <h1 className="text-xl font-bold text-gray-900 leading-snug">{decodeHtml(article.title)}</h1>
           </div>
           <div className="flex gap-4 mt-2 text-xs text-gray-400">
             <span>{article.nickname}</span>
@@ -51,7 +52,7 @@ export default async function ArticlePage({ params }: Props) {
 
         <div
           className="px-6 py-6 prose max-w-none text-gray-800 text-sm"
-          dangerouslySetInnerHTML={{ __html: article.contents }}
+          dangerouslySetInnerHTML={{ __html: decodeHtmlContent(article.contents) }}
         />
 
         {/* 첨부파일 */}

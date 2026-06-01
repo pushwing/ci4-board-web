@@ -2,6 +2,7 @@ import Link from 'next/link'
 import dayjs from 'dayjs'
 import BannerZone from '@/components/cms/BannerZone'
 import { getBoards, getArticles } from '@/lib/api'
+import { decodeHtml } from '@/lib/decodeHtml'
 import type { Board, Article } from '@/types'
 
 export const revalidate = 30
@@ -42,7 +43,7 @@ function BoardSection({ board, articles }: BoardWithArticles) {
           href={`/boards/${board.bbs_id}`}
           className="font-semibold text-sm text-gray-800 hover:text-blue-600 transition-colors"
         >
-          {board.bbs_name}
+          {decodeHtml(board.bbs_name)}
         </Link>
         <Link
           href={`/boards/${board.bbs_id}`}
@@ -66,7 +67,7 @@ function BoardSection({ board, articles }: BoardWithArticles) {
                 href={`/boards/${board.bbs_id}/${a.idx}`}
                 className="flex-1 text-xs text-gray-700 hover:text-blue-600 truncate"
               >
-                {a.title}
+                {decodeHtml(a.title)}
                 {a.comment_count > 0 && (
                   <span className="ml-1 text-blue-400">[{a.comment_count}]</span>
                 )}

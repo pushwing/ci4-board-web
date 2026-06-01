@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import dayjs from 'dayjs'
 import { getArticles } from '@/lib/api'
+import { decodeHtml } from '@/lib/decodeHtml'
 import type { Article } from '@/types'
 import type { Metadata } from 'next'
 
@@ -70,7 +71,7 @@ export default async function BoardPage({ params, searchParams }: Props) {
                 href={`/boards/${bbsId}/${a.idx}`}
                 className="flex-1 text-sm text-gray-800 hover:text-blue-600 truncate"
               >
-                {a.title}
+                {decodeHtml(a.title)}
                 {a.comment_count > 0 && (
                   <span className="ml-1.5 text-xs text-blue-400">[{a.comment_count}]</span>
                 )}

@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation'
 import { getCmsPage } from '@/lib/api'
+import { decodeHtml, decodeHtmlContent } from '@/lib/decodeHtml'
 import type { Metadata } from 'next'
 import dayjs from 'dayjs'
 
@@ -31,7 +32,7 @@ export default async function CmsPageDetail({ params }: Props) {
   return (
     <article className="bg-white rounded-lg border border-gray-200 p-8">
       <header className="mb-6 pb-4 border-b border-gray-100">
-        <h1 className="text-2xl font-bold text-gray-900">{page.title}</h1>
+        <h1 className="text-2xl font-bold text-gray-900">{decodeHtml(page.title)}</h1>
         <p className="text-xs text-gray-400 mt-2">
           {dayjs.unix(page.timestamp_insert).format('YYYY-MM-DD')}
           {page.timestamp_update && ` (수정: ${dayjs.unix(page.timestamp_update).format('YYYY-MM-DD')})`}
@@ -40,7 +41,7 @@ export default async function CmsPageDetail({ params }: Props) {
       {/* dangerouslySetInnerHTML — 서버 sanitize(#25) 완료 후 안전 */}
       <div
         className="prose max-w-none text-gray-800"
-        dangerouslySetInnerHTML={{ __html: page.contents }}
+        dangerouslySetInnerHTML={{ __html: decodeHtmlContent(page.contents) }}
       />
     </article>
   )
