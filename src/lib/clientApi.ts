@@ -80,5 +80,8 @@ export const updateProfile = (data: {
 export const createComment = (bbsId: string, articleIdx: number, comment: string) =>
   req('POST', `/api/v1/boards/${bbsId}/articles/${articleIdx}/comments`, { comment })
 
+export const updateComment = (bbsId: string, articleIdx: number, cIdx: number, comment: string) =>
+  req('PUT', `/api/v1/boards/${bbsId}/articles/${articleIdx}/comments/${cIdx}`, { comment })
+
 export const deleteComment = (bbsId: string, articleIdx: number, cIdx: number) =>
   req('DELETE', `/api/v1/boards/${bbsId}/articles/${articleIdx}/comments/${cIdx}`)

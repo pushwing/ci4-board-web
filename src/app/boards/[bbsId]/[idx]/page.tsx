@@ -4,6 +4,7 @@ import dayjs from 'dayjs'
 import { getArticle } from '@/lib/api'
 import { decodeHtml, decodeHtmlContent } from '@/lib/decodeHtml'
 import ArticleActions from '@/components/board/ArticleActions'
+import CommentsSection from '@/components/board/CommentsSection'
 import type { Metadata } from 'next'
 
 interface Props {
@@ -82,25 +83,7 @@ export default async function ArticlePage({ params }: Props) {
         )}
       </article>
 
-      {/* 댓글 */}
-      {article.comments && article.comments.length > 0 && (
-        <section className="bg-white rounded-lg border border-gray-200 divide-y divide-gray-100">
-          <h2 className="px-4 py-3 text-sm font-semibold text-gray-700">
-            댓글 {article.comments.length}
-          </h2>
-          {article.comments.map((c) => (
-            <div key={c.idx} className="px-4 py-3">
-              <div className="flex gap-2 text-xs text-gray-400 mb-1">
-                <span className="font-medium text-gray-700">{c.nickname}</span>
-                <span>{dayjs.unix(c.timestamp_insert).format('YYYY-MM-DD HH:mm')}</span>
-              </div>
-              <p className="text-sm text-gray-800 whitespace-pre-wrap">{c.comment}</p>
-            </div>
-          ))}
-        </section>
-      )}
-
-      {/* 버튼 영역 */}
+      {/* 목록 / 수정·삭제 버튼 */}
       <div className="flex justify-between items-center">
         <Link
           href={`/boards/${bbsId}`}
@@ -108,13 +91,19 @@ export default async function ArticlePage({ params }: Props) {
         >
           목록으로
         </Link>
-        {/* 본인 글일 때만 수정/삭제 표시 (클라이언트 컴포넌트) */}
         <ArticleActions
           bbsId={bbsId}
           idx={Number(idx)}
           authorIdx={article.user_idx ?? 0}
         />
       </div>
+
+      {/* 댓글 — 본인 댓글 수정/삭제 + 댓글 작성 */}
+      <CommentsSection
+        bbsId={bbsId}
+        articleIdx={Number(idx)}
+        initialComments={article.comments ?? []}
+      />
     </div>
   )
 }
