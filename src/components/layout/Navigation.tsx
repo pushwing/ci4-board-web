@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { getMenus } from '@/lib/api'
+import NavAuth from './NavAuth'
 import type { MenuItem } from '@/types'
 
 function NavItem({ item }: { item: MenuItem }) {
@@ -9,7 +10,7 @@ function NavItem({ item }: { item: MenuItem }) {
         href={item.url || '#'}
         target={item.target}
         rel={item.target === '_blank' ? 'noopener noreferrer' : undefined}
-        className="px-4 py-2 text-sm font-medium text-gray-700 hover:text-blue-600 transition-colors"
+        className="px-3 py-2 text-sm font-medium text-gray-700 hover:text-blue-600 transition-colors"
       >
         {item.label}
       </Link>
@@ -34,7 +35,7 @@ function NavItem({ item }: { item: MenuItem }) {
   )
 }
 
-// Server Component — 메뉴는 SSR + ISR(revalidate: 300)
+// Server Component — CMS 메뉴 SSR + ISR(revalidate: 300)
 export default async function Navigation() {
   let menus: MenuItem[] = []
   try {
@@ -45,16 +46,26 @@ export default async function Navigation() {
   }
 
   return (
-    <nav className="bg-white border-b border-gray-200">
-      <div className="max-w-5xl mx-auto px-4 flex items-center h-14">
-        <Link href="/" className="font-bold text-blue-600 mr-8 shrink-0">
+    <nav className="bg-white border-b border-gray-200 sticky top-0 z-30">
+      <div className="max-w-5xl mx-auto px-4 flex items-center h-14 gap-4">
+        {/* 로고 */}
+        <Link href="/" className="font-bold text-blue-600 shrink-0 mr-4">
           CI4 Board
         </Link>
-        <ul className="flex items-center gap-1">
-          {menus.map((item) => (
-            <NavItem key={item.idx} item={item} />
-          ))}
-        </ul>
+
+        {/* CMS 메뉴 (어드민 메뉴 관리에서 생성) */}
+        {menus.length > 0 && (
+          <ul className="flex items-center gap-0.5 flex-1">
+            {menus.map((item) => (
+              <NavItem key={item.idx} item={item} />
+            ))}
+          </ul>
+        )}
+
+        {/* 오른쪽: 인증 영역 (Client Component) */}
+        <div className="ml-auto shrink-0">
+          <NavAuth />
+        </div>
       </div>
     </nav>
   )
