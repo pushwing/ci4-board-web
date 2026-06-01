@@ -1,0 +1,57 @@
+const BASE = process.env.API_URL ?? 'http://localhost:8080'
+
+async function apiFetch<T>(path: string, options?: RequestInit & { revalidate?: number }): Promise<T> {
+  const { revalidate, ...rest } = options ?? {}
+  const res = await fetch(`${BASE}${path}`, {
+    ...rest,
+    next: revalidate !== undefined ? { revalidate } : undefined,
+  })
+  if (!res.ok) throw new Error(`API ${path} → ${res.status}`)
+  return res.json()
+}
+
+// ── CMS ─────────────────────────────────────────────────────────────────────
+
+export const getBanners = (position?: string) =>
+  apiFetch<{ success: boolean; data: import('@/types').Banner[] }>(
+    `/api/v1/cms/banners${position ? `?position=${position}` : ''}`,
+    { revalidate: 60 }
+  )
+
+export const getPopups = () =>
+  apiFetch<{ success: boolean; data: import('@/types').Popup[] }>(
+    '/api/v1/cms/popups',
+    { revalidate: 60 }
+  )
+
+export const getMenus = () =>
+  apiFetch<{ success: boolean; data: import('@/types').MenuItem[] }>(
+    '/api/v1/cms/menus',
+    { revalidate: 300 }
+  )
+
+export const getCmsPage = (slug: string) =>
+  apiFetch<{ success: boolean; data: import('@/types').CmsPage }>(
+    `/api/v1/cms/pages/${slug}`,
+    { revalidate: 60 }
+  )
+
+// ── 게시판 ──────────────────────────────────────────────────────────────────
+
+export const getBoards = () =>
+  apiFetch<{ success: boolean; data: import('@/types').Board[] }>(
+    '/api/v1/boards',
+    { revalidate: 300 }
+  )
+
+export const getArticles = (bbsId: string, page = 1, keyword = '') =>
+  apiFetch<{ success: boolean; data: import('@/types').Article[]; meta: { page: number; per_page: number; total: number; last_page: number } }>(
+    `/api/v1/boards/${bbsId}/articles?page=${page}${keyword ? `&keyword=${encodeURIComponent(keyword)}` : ''}`,
+    { revalidate: 30 }
+  )
+
+export const getArticle = (bbsId: string, idx: number) =>
+  apiFetch<{ success: boolean; data: import('@/types').ArticleDetail }>(
+    `/api/v1/boards/${bbsId}/articles/${idx}`,
+    { revalidate: 30 }
+  )
