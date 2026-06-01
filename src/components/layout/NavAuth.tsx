@@ -71,12 +71,27 @@ export default function NavAuth() {
       </button>
 
       {menuOpen && (
-        <div className="absolute right-0 top-full mt-1 w-36 bg-white border border-gray-200 rounded shadow-lg z-20 py-1">
+        <div className="absolute right-0 top-full mt-1 w-40 bg-white border border-gray-200 rounded shadow-lg z-20 py-1">
+          <Link
+            href="/messages/inbox"
+            onClick={() => setMenuOpen(false)}
+            className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
+          >
+            <span>✉</span> 쪽지함
+          </Link>
+          <Link
+            href="/profile"
+            onClick={() => setMenuOpen(false)}
+            className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
+          >
+            <span>⚙</span> 정보수정
+          </Link>
+          <hr className="my-1 border-gray-100" />
           <button
             onClick={handleLogout}
-            className="w-full text-left px-4 py-2 text-sm text-red-500 hover:bg-gray-50"
+            className="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-500 hover:bg-gray-50"
           >
-            로그아웃
+            <span>→</span> 로그아웃
           </button>
         </div>
       )}

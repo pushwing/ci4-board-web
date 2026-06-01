@@ -48,6 +48,33 @@ export const updateArticle = (
 export const deleteArticle = (bbsId: string, idx: number) =>
   req('DELETE', `/api/v1/boards/${bbsId}/articles/${idx}`)
 
+// ── 쪽지 ────────────────────────────────────────────────────────────────────
+
+export const getInbox = (page = 1) =>
+  req<any>('GET', `/api/v1/messages/inbox?page=${page}`)
+
+export const getSent = (page = 1) =>
+  req<any>('GET', `/api/v1/messages/sent?page=${page}`)
+
+export const getMessage = (idx: number) =>
+  req<any>('GET', `/api/v1/messages/${idx}`)
+
+export const sendMessage = (to: string, title: string, contents: string) =>
+  req('POST', '/api/v1/messages', { to, title, contents })
+
+export const deleteMessage = (idx: number) =>
+  req('DELETE', `/api/v1/messages/${idx}`)
+
+// ── 프로필 ──────────────────────────────────────────────────────────────────
+
+export const updateProfile = (data: {
+  current_password: string
+  nickname: string
+  email: string
+  new_password?: string
+  new_password2?: string
+}) => req('PUT', '/api/v1/auth/profile', data)
+
 // ── 댓글 ────────────────────────────────────────────────────────────────────
 
 export const createComment = (bbsId: string, articleIdx: number, comment: string) =>
