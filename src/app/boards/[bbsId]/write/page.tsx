@@ -44,16 +44,17 @@ export default function WritePage({ params }: Props) {
 
   const addFiles = (incoming: FileList | null) => {
     if (!incoming) return
+    const selected = Array.from(incoming)
+    if (fileInputRef.current) fileInputRef.current.value = ''
     setFiles((prev) => {
       const next = [...prev]
-      Array.from(incoming).forEach((f) => {
+      selected.forEach((f) => {
         if (next.length < 5 && !next.find((x) => x.name === f.name && x.size === f.size)) {
           next.push(f)
         }
       })
       return next
     })
-    if (fileInputRef.current) fileInputRef.current.value = ''
   }
 
   const removeFile = (i: number) => setFiles((prev) => prev.filter((_, idx) => idx !== i))

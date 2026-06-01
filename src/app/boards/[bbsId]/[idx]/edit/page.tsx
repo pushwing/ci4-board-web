@@ -67,17 +67,19 @@ export default function EditPage({ params }: Props) {
 
   const addFiles = (incoming: FileList | null) => {
     if (!incoming) return
+    // FileList를 즉시 배열로 변환 — input.value='' 이후 FileList가 무효화될 수 있음
+    const selected = Array.from(incoming)
+    if (fileInputRef.current) fileInputRef.current.value = ''
     setNewFiles((prev) => {
       const next = [...prev]
       // next.length already includes prior newFiles — compare against existingCount only
-      Array.from(incoming).forEach((f) => {
+      selected.forEach((f) => {
         if (existingCount + next.length < 5 && !next.find((x) => x.name === f.name && x.size === f.size)) {
           next.push(f)
         }
       })
       return next
     })
-    if (fileInputRef.current) fileInputRef.current.value = ''
   }
 
   const markRemove = (fileIdx: number) => setRemovedFileIds((prev) => [...prev, fileIdx])
