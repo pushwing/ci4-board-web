@@ -1,10 +1,11 @@
 const BASE = process.env.API_URL ?? 'http://localhost:8080'
 
 async function apiFetch<T>(path: string, options?: RequestInit & { revalidate?: number }): Promise<T> {
-  const { revalidate, ...rest } = options ?? {}
+  const { revalidate, cache, ...rest } = options as RequestInit & { revalidate?: number } ?? {}
   const res = await fetch(`${BASE}${path}`, {
     ...rest,
-    next: revalidate !== undefined ? { revalidate } : undefined,
+    cache: cache ?? (revalidate !== undefined ? undefined : 'no-store'),
+    next:  revalidate !== undefined ? { revalidate } : undefined,
   })
   if (!res.ok) throw new Error(`API ${path} → ${res.status}`)
   return res.json()
@@ -35,7 +36,7 @@ export const getPopups = () =>
 export const getMenus = () =>
   apiFetch<{ success: boolean; data: import('@/types').MenuItem[] }>(
     '/api/v1/cms/menus',
-    { revalidate: 300 }
+    { cache: 'no-store' }   // 어드민 메뉴 변경이 즉시 반영되도록 캐시 비활성화
   )
 
 export const getCmsPage = (slug: string) =>
