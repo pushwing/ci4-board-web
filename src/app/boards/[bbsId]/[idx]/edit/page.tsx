@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { useAuthStore } from '@/store/auth'
 import { updateArticle } from '@/lib/clientApi'
 import { decodeHtml, decodeHtmlContent } from '@/lib/decodeHtml'
+import { revalidateArticle } from '@/app/actions'
 import TiptapEditor from '@/components/editor/TiptapEditor'
 
 interface Props {
@@ -62,6 +63,7 @@ export default function EditPage({ params }: Props) {
         .filter(Boolean)
 
       await updateArticle(bbsId, articleIdx, { title, contents, tags: tagList })
+      await revalidateArticle(bbsId, articleIdx)   // Next.js 캐시 즉시 무효화
       router.push(`/boards/${bbsId}/${articleIdx}`)
     } catch (err: any) {
       setError(err?.message ?? '수정에 실패했습니다.')
