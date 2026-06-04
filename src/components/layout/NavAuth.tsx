@@ -84,6 +84,13 @@ export default function NavAuth() {
             <span>✉</span> 쪽지함
           </Link>
           <Link
+            href="/library"
+            onClick={() => setMenuOpen(false)}
+            className="flex items-center gap-2 px-4 py-2 text-sm text-orange-100/80 hover:text-yellow-300 hover:bg-orange-950/60 transition-colors"
+          >
+            <span>🗂</span> 내 파일
+          </Link>
+          <Link
             href="/profile"
             onClick={() => setMenuOpen(false)}
             className="flex items-center gap-2 px-4 py-2 text-sm text-orange-100/80 hover:text-yellow-300 hover:bg-orange-950/60 transition-colors"
