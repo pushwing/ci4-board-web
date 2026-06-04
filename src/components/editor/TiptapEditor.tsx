@@ -10,6 +10,7 @@ import Placeholder from '@tiptap/extension-placeholder'
 import CodeBlockLowlight from '@tiptap/extension-code-block-lowlight'
 import { common, createLowlight } from 'lowlight'
 import { useEffect, useRef, useState } from 'react'
+import LibraryPicker from './LibraryPicker'
 
 const lowlight = createLowlight(common)
 
@@ -53,7 +54,9 @@ function Divider() {
 
 function Toolbar({ editor }: { editor: ReturnType<typeof useEditor> }) {
   const fileInputRef = useRef<HTMLInputElement>(null)
-  const [uploading, setUploading] = useState(false)
+  const [uploading, setUploading]     = useState(false)
+  const [uploadPublic, setUploadPublic] = useState(false)
+  const [libraryOpen, setLibraryOpen] = useState(false)
 
   if (!editor) return null
 
@@ -82,6 +85,7 @@ function Toolbar({ editor }: { editor: ReturnType<typeof useEditor> }) {
       const token = typeof window !== 'undefined' ? localStorage.getItem('user_token') : null
       const formData = new FormData()
       formData.append('image', file)
+      formData.append('is_public', uploadPublic ? '1' : '0')
 
       const res = await fetch('/api/v1/files/wysiwyg', {
         method: 'POST',
@@ -101,6 +105,16 @@ function Toolbar({ editor }: { editor: ReturnType<typeof useEditor> }) {
     } finally {
       setUploading(false)
       if (fileInputRef.current) fileInputRef.current.value = ''
+    }
+  }
+
+  const insertFromLibrary = (url: string, name: string, mime: string) => {
+    if (mime.startsWith('image/')) {
+      editor.chain().focus().setImage({ src: url, alt: name } as any).run()
+    } else {
+      editor.chain().focus().insertContent(
+        `<a href="${url}" target="_blank" rel="noopener noreferrer">${name}</a>`
+      ).run()
     }
   }
 
@@ -148,10 +162,22 @@ function Toolbar({ editor }: { editor: ReturnType<typeof useEditor> }) {
       {/* 이미지 — URL 입력 */}
       <ToolBtn title="이미지 URL" onClick={addImageByUrl}>🖼</ToolBtn>
 
-      {/* 이미지 — 파일 업로드 */}
+      {/* 이미지 — 파일 업로드 (공용 토글 포함) */}
       <button
         type="button"
-        title={uploading ? '업로드 중...' : '이미지 파일 업로드'}
+        title={uploadPublic ? '공용으로 업로드 (클릭하여 비공개로 전환)' : '비공개로 업로드 (클릭하여 공용으로 전환)'}
+        onClick={() => setUploadPublic((v) => !v)}
+        className={`px-1.5 py-1 rounded text-xs transition-colors border ${
+          uploadPublic
+            ? 'border-green-400 bg-green-50 text-green-700'
+            : 'border-gray-200 text-gray-400 hover:border-gray-300'
+        }`}
+      >
+        {uploadPublic ? '🌐' : '🔒'}
+      </button>
+      <button
+        type="button"
+        title={uploading ? '업로드 중...' : `이미지 파일 업로드 (${uploadPublic ? '공용' : '비공개'})`}
         disabled={uploading}
         onClick={() => fileInputRef.current?.click()}
         className="px-2 py-1 rounded text-sm text-gray-600 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
@@ -164,6 +190,16 @@ function Toolbar({ editor }: { editor: ReturnType<typeof useEditor> }) {
         accept="image/jpeg,image/png,image/gif,image/webp"
         className="hidden"
         onChange={handleFileSelect}
+      />
+      <Divider />
+
+      {/* 파일 라이브러리 */}
+      <ToolBtn title="파일 라이브러리에서 삽입" onClick={() => setLibraryOpen(true)}>📚</ToolBtn>
+
+      <LibraryPicker
+        open={libraryOpen}
+        onClose={() => setLibraryOpen(false)}
+        onSelect={insertFromLibrary}
       />
     </div>
   )
