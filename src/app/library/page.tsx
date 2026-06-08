@@ -84,6 +84,11 @@ function FileRow({
         </a>
       </td>
       <td className="px-3 py-2">
+        {file.source === 'wysiwyg'
+          ? <span className="px-1.5 py-0.5 text-xs rounded bg-purple-100 text-purple-700">에디터</span>
+          : <span className="px-1.5 py-0.5 text-xs rounded bg-gray-100 text-gray-500">직접</span>}
+      </td>
+      <td className="px-3 py-2">
         <PublicBadge isPublic={file.is_public} />
       </td>
       <td className="px-3 py-2 text-gray-400 text-xs">{formatBytes(file.file_size)}</td>
