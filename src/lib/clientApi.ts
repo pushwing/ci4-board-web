@@ -150,6 +150,47 @@ export const uploadFiles = async (bbsIdx: number, articleIdx: number, files: Fil
 export const deleteFile = (fileIdx: number) =>
   req('DELETE', `/api/v1/files/${fileIdx}`)
 
+// ── 파일 라이브러리 ──────────────────────────────────────────────────────────
+
+export const getMyLibrary = (page = 1) =>
+  req<any>('GET', `/api/v1/cms/library/files?page=${page}`)
+
+export const getPublicLibrary = (page = 1, mime = '', q = '') => {
+  const params = new URLSearchParams({ page: String(page) })
+  if (mime) params.set('mime', mime)
+  if (q)    params.set('q', q)
+  return req<any>('GET', `/api/v1/cms/library/files/public?${params}`)
+}
+
+export const uploadLibraryFile = async (file: File, isPublic = false): Promise<any> => {
+  const fd = new FormData()
+  fd.append('file', file)
+  fd.append('is_public', isPublic ? '1' : '0')
+
+  const doUpload = (token: string | null) =>
+    fetch(`${BASE}/api/v1/cms/library/files`, {
+      method: 'POST',
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      body: fd,
+    })
+
+  let res = await doUpload(getToken())
+  if (res.status === 401) {
+    const newToken = await tryRefresh()
+    if (newToken) res = await doUpload(newToken)
+  }
+
+  const json = await res.json()
+  if (!res.ok) throw { ...json, status: res.status }
+  return json
+}
+
+export const updateLibraryFile = (idx: number, alt_text: string | null, is_public?: 0 | 1) =>
+  req('PUT', `/api/v1/cms/library/files/${idx}`, { alt_text, ...(is_public !== undefined ? { is_public } : {}) })
+
+export const deleteLibraryFile = (idx: number) =>
+  req('DELETE', `/api/v1/cms/library/files/${idx}`)
+
 // ── 댓글 ────────────────────────────────────────────────────────────────────
 
 export const createComment = (bbsId: string, articleIdx: number, comment: string) =>
